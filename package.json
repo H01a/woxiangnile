@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "web-push": "^4.0.0"
+  },
+  "name": "woxiangnile",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test.mjs test-alerts.mjs",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.53.1",
+    "wrangler": "^4.173.1"
+  },
+  "private": true
+}

@@ -1,0 +1,31 @@
+{
+  "name": "woxiangnile",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-15",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist"
+  },
+  "observability": {
+    "enabled": false
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "woxiangnile",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "vars": {
+    "APP_ORIGIN": "https://woxiangnile.example.org"
+  }
+}

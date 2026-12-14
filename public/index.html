@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff7e8"><link rel="icon" type="image/png" href="/lulu-192.png"><title>情侣小家</title>
+<link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/lulu-180.png"><link rel="stylesheet" href="/leaflet.css"><link rel="stylesheet" href="/style.css">
+<main>
+<header><h1 id="pageTitle">情侣小家</h1><button id="status">模拟体验</button></header>
+<p id="error" hidden role="alert"></p>
+<div id="location">
+<div id="filters" hidden class="row"><select id="person" aria-label="查看设备"><option value="A">手机 A</option><option value="B">手机 B</option></select><input id="date" type="date" aria-label="轨迹日期"></div>
+<div class="canvas">
+<div id="map"></div><div id="cross" hidden>＋</div>
+<button id="tiles">隐藏底图</button><button id="retry" hidden>底图加载不完整 · 重试</button><button id="center" aria-label="重新居中">◎</button>
+</div>
+<div id="pick" hidden><p>移动地图，让中心十字对准常用地点。</p><button id="save">保存地点</button> <button class="light" id="cancel">取消</button></div><div id="live">
+<div class="row title"><h2>两个人的位置</h2><strong id="distance"></strong></div>
+<div id="people"></div><p id="offlineHelp" hidden role="status">本机定位中断。请检查网络，打开 OwnTracks 并确认已选择 Move，再正常返回主屏幕。</p>
+<button class="wide" id="history"><span>查看今日轨迹</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+</div>
+<section id="replay" hidden>
+<div class="row"><b id="time"></b><span id="accuracy"></span></div>
+<div class="row"><button id="play">回放</button><input id="slider" type="range" min="0" value="0" aria-label="回放进度">
+<select id="speed" aria-label="回放速度"><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option></select></div>
+<div id="extent" class="row"></div><p id="stats"></p><div id="stays"></div><button class="light wide" id="download">导出当日轨迹 CSV</button>
+</section>
+</div>
+<div id="chat" hidden>
+<div class="roomTop"><i class="mascot love" aria-hidden="true"></i><div id="partnerPhoto"></div><div class="roomHeading"><h2 id="roomTitle">想你</h2><small id="roomState" role="status">正在连接…</small></div>
+<button id="chatPrefs" aria-label="聊天设置">•••</button></div>
+<div id="prefs" hidden>
+<button id="profileLink" class="light wide">编辑我的昵称和头像</button>
+<p>聊天内容和共享的到离记录保存在家庭云端，通知预览可能出现在锁屏。查看对话时，文字消息不推送。「想你」始终推送给已订阅的对方。点击「一键分手」会以对方的名义自动回复“你妈了个”，双方都不会收到推送。</p>
+<button id="chatPush" class="light wide">开启聊天提醒</button></div>
+<div id="scroll"><button id="older" hidden>查看更早的消息</button>
+<div id="empty" hidden><i class="mascot love" aria-hidden="true"></i><h2>今天，想说点什么？</h2><p>从一句问候，或一颗心开始。</p></div>
+<div role="log" id="messages" aria-label="聊天和动态"></div></div>
+<button id="jump" hidden>新消息 ↓</button>
+<div id="composeBox"><div class="row"><button id="miss"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21.3 3.2 12.6C-2.2 6.9 5.3-.9 11 4.5L12 5.5 13 4.5C18.7-.9 26.2 6.9 20.8 12.6Z"/></svg> 一键想你</button><button id="breakup" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21.3 3.2 12.6C-2.2 6.9 5.3-.9 11 4.5L12 5.5 13 4.5C18.7-.9 26.2 6.9 20.8 12.6Z"/><path class="crack" d="M12 4 9.5 10 14 11.5 10.5 15 12 21.4"/></svg> 一键分手</button><small id="sent" role="status"></small></div>
+<form id="compose"><textarea id="draft" rows="1" maxlength="1000" placeholder="说点什么…" aria-label="聊天内容"></textarea><button id="send">发送</button></form></div>
+</div>
+<div id="settings" hidden>
+<section id="profile" hidden><h2>我的资料</h2>
+<form id="editProfile">
+<div id="photo"></div>
+<div id="cropBox" hidden><canvas width="256" height="256" id="crop"></canvas>
+<label class="row">缩放<input type="range" id="zoom" min="1" max="4" value="1" step="0.01"></label></div>
+<input type="file" id="upload" accept="image/*" hidden>
+<div class="photoButtons"><button id="choose" type="button" class="light">选择照片</button><button type="button" id="removePhoto" class="light">移除头像</button></div>
+<label class="row">昵称和设备名<input maxlength="16" id="displayName" required placeholder="输入昵称"></label>
+<p>位置、轨迹、想你和提醒共用此名称。只上传裁剪后的小图，两台配对手机均可见。</p>
+<div class="row"><button id="undoProfile" type="button" class="light">取消修改</button><button id="saveProfile">保存资料</button></div>
+<small id="profileMsg" role="status"></small>
+</form></section>
+<section><h2>我的设备</h2><p id="identity">配对后即可查看双方共享的位置。</p>
+<form id="pair"><input type="password" id="code" placeholder="输入本机配对码" required><button>连接</button></form>
+<div id="tools" hidden><button id="notify">测试推送</button> <button class="light" id="logout">断开本机</button></div>
+<p id="msg" role="status"></p></section>
+<section id="offlineSettings" hidden><h2>本机定位离线提醒</h2>
+<p>超过 1 分钟未更新显示黄色，超过 5 分钟显示红色。云端每分钟检查一次，中断期间只提醒本机一次。恢复定位后自动重置。</p>
+<button class="light wide" id="offlineToggle" disabled>正在检查…</button>
+<small id="offlineMsg" role="status"></small></section>
+<section id="alerts" hidden><h2>停留与离开提醒</h2><p>只接收另一台手机的到达和离开提醒。开启我的停留共享后，对方才能收到我的提醒。</p>
+<p id="alertState" role="status"></p>
+
+<label class="row">用本机常用地点命名<input id="syncNames" type="checkbox"></label>
+<label class="row">查询陌生地点名称<input id="lookup" type="checkbox"></label>
+<p>启用命名会把本机常用地点的名称和坐标同步到云端。开启查询后，未匹配的停留点坐标会发给 Photon 查询附近地名。查不到时显示经纬度。</p>
+<button class="wide" id="shareVisits">开启我的停留共享</button>
+<div class="row"><button id="stopVisits" class="light" hidden>停止共享</button><button class="light" id="receive">接收对方提醒</button></div>
+<p id="feedback" role="status"></p>
+<details><summary>提醒规则与隐私</summary><p>在约 80 米内持续停留 5 分钟后通知到达，连续两次确认离开 140 米范围后通知离开。只发给已订阅的另一台手机，本机不接收自己的到达和离开提醒，锁屏可能显示具体地点。每个配对码支持一台接收设备。短时断网、定位漂移可能影响判定。</p>
+<p>修改本机地点后请重新保存共享设置。停止共享会清除本机的云端提醒设置和停留状态，OwnTracks 仍会上传定位。地点数据 © OpenStreetMap contributors，查询服务由 Photon 提供。</p></details></section>
+<section><h2>地图与地点</h2>
+<label class="row">自动加载街道底图<input id="auto" type="checkbox"></label>
+<p>底图来自 OpenStreetMap，加载时会请求当前可见区域的地图。关闭后仅显示定位和轨迹。</p>
+<p>将地图中心标为常用地点，100 米内的定位和停留会显示地点名称。默认仅保存在本机。</p>
+<button id="savePlace">标记地图中心</button><div id="places"></div></section>
+<section><h2>位置与隐私</h2><p>时间按北京时间显示。位置来自 OwnTracks，超时后地图显示最后一次定位。轨迹中断超过 2 分钟时分段显示。</p>
+<p>断开本机会清除本机配对和常用地点，并退订接收提醒。停止共享请在 iOS 设置里关闭 OwnTracks 的定位权限。两台已配对的设备都能查看和导出历史位置。</p>
+<button id="erase" class="light" hidden>删除我的全部轨迹</button></section>
+</div>
+<nav>
+<button data-page="live"><i class="mascot" aria-hidden="true"></i>位置</button>
+<button data-page="replay"><i class="mascot" aria-hidden="true"></i>轨迹</button>
+<button data-page="chat"><i class="mascot" aria-hidden="true"></i>想你</button>
+<button data-page="settings"><i class="mascot" aria-hidden="true"></i>我的</button>
+</nav>
+</main><script src="/leaflet.js"></script><script src="/profile.js"></script><script src="/room.js"></script><script src="/app.js"></script></html>

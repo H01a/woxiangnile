@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS offline_receivers(
+ person TEXT PRIMARY KEY, subscription TEXT NOT NULL, notified INTEGER, retry_after INTEGER DEFAULT 0
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS offline_monitor(
+ id INTEGER PRIMARY KEY, checked INTEGER NOT NULL
+);
